@@ -33,12 +33,15 @@ LABEL org.opencontainers.image.vendor="BryanLabs"
 
 WORKDIR /app
 
-# Install runtime dependencies only
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# Install runtime dependencies only, with the base's Debian packages and pip
+# brought up to their current security releases
+RUN apt-get update && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends \
     libxml2 \
     libxslt1.1 \
     curl \
     && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir --upgrade pip \
     && useradd -m -u 1000 appuser
 
 # Copy virtual environment from builder
